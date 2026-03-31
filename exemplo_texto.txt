@@ -1,0 +1,28 @@
+A História da Computação e a Evolução dos Algoritmos
+
+A computação moderna nasceu no século XX, com pioneiros como Alan Turing, que revolucionou o pensamento sobre máquinas e computação. Turing desenvolveu o conceito teórico da máquina de Turing, um modelo abstrato que fundamenta toda a ciência da computação contemporânea.
+
+Os algoritmos são o coração da computação. Um algoritmo é um conjunto de instruções bem definidas para resolver um problema ou executar uma tarefa. A eficiência dos algoritmos é crucial para o desempenho das aplicações modernas. Quando trabalhamos com grandes volumes de dados, a escolha do algoritmo correto pode fazer uma diferença significativa no tempo de execução.
+
+A busca em strings é um problema fundamental em ciência da computação. Encontrar um padrão dentro de um texto é uma operação comum em muitas aplicações, desde editores de texto até motores de busca. Diferentes algoritmos foram desenvolvidos para resolver este problema com diferentes níveis de eficiência.
+
+O algoritmo Naive, também conhecido como busca por força bruta, é o mais simples. Ele compara o padrão em cada posição do texto, caractere por caractere. Embora seja fácil de entender e implementar, sua complexidade é O(n * m), onde n é o tamanho do texto e m é o tamanho do padrão. Para textos e padrões pequenos, este algoritmo funciona bem, mas para dados maiores, torna-se ineficiente.
+
+O algoritmo Rabin-Karp utiliza hashing para acelerar a busca. Em vez de comparar caracteres diretamente, ele calcula um hash do padrão e compara com o hash de cada substring do texto. Isso reduz o número de comparações necessárias. A complexidade média é O(n + m), mas no pior caso pode ser O(n * m) se houver muitas colisões de hash.
+
+O algoritmo Knuth-Morris-Pratt, ou KMP, foi desenvolvido por Donald Knuth, Vaughan Pratt e James Morris. Este algoritmo utiliza uma tabela de falhas para evitar comparações desnecessárias. Quando um desajuste é encontrado, o algoritmo usa a tabela para pular posições no padrão, em vez de começar do início. A complexidade é O(n + m) em todos os casos, o que o torna muito eficiente.
+
+O algoritmo Boyer-Moore é frequentemente o mais rápido na prática, especialmente para padrões longos. Ele processa o texto da direita para esquerda e usa duas heurísticas: a regra do caractere ruim e a regra do sufixo bom. Isso permite saltar grandes porções do texto, resultando em uma complexidade de O(n / m) no melhor caso.
+
+A escolha do algoritmo depende de vários fatores: o tamanho do texto, o tamanho do padrão, o alfabeto utilizado e a frequência das buscas. Para padrões curtos em textos pequenos, o algoritmo Naive é aceitável. Para aplicações de produção com grandes volumes de dados, KMP ou Boyer-Moore são geralmente preferidos.
+
+Compreender estes algoritmos é essencial para qualquer programador que trabalhe com processamento de texto. A análise de complexidade ajuda a prever o desempenho e a escolher a melhor solução para cada problema específico.
+
+Padrões de teste sugeridos:
+- "algoritmo" (palavra comum)
+- "computação" (palavra frequente)
+- "Turing" (nome próprio)
+- "O(n * m)" (padrão especial)
+- "xyz" (padrão que não existe)
+
+Bom estudo!

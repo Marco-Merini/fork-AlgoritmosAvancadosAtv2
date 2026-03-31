@@ -1,0 +1,1087 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Comparação de Algoritmos de Busca em Strings</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            padding: 30px;
+        }
+
+        .section {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            border: 1px solid #e9ecef;
+        }
+
+        .section h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 0.95em;
+        }
+
+        input[type="text"],
+        input[type="file"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e9ecef;
+            border-radius: 6px;
+            font-size: 1em;
+            font-family: inherit;
+            transition: all 0.3s ease;
+        }
+
+        input[type="text"]:focus,
+        input[type="file"]:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 120px;
+            font-family: 'Courier New', monospace;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        button {
+            flex: 1;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 6px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: #e9ecef;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #dee2e6;
+        }
+
+        .btn-small {
+            padding: 8px 12px;
+            font-size: 0.85em;
+            flex: none;
+        }
+
+        .file-info {
+            background: white;
+            padding: 12px;
+            border-radius: 6px;
+            margin-top: 10px;
+            border-left: 4px solid #667eea;
+            font-size: 0.9em;
+            color: #666;
+        }
+
+        .results-section {
+            grid-column: 1 / -1;
+            display: none;
+        }
+
+        .results-section.active {
+            display: block;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .metric-card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            border: 2px solid #e9ecef;
+            text-align: center;
+        }
+
+        .metric-label {
+            color: #999;
+            font-size: 0.85em;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        .metric-value {
+            color: #667eea;
+            font-size: 1.8em;
+            font-weight: 700;
+        }
+
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            margin-bottom: 25px;
+        }
+
+        .comparison-table th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        .comparison-table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .comparison-table tr:hover {
+            background: #f8f9fa;
+        }
+
+        .algorithm-name {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .complexity {
+            color: #667eea;
+            font-weight: 600;
+            font-family: 'Courier New', monospace;
+        }
+
+        .visualization {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            border: 2px solid #e9ecef;
+            margin-bottom: 20px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .step-info {
+            background: #f8f9fa;
+            padding: 12px;
+            margin-bottom: 10px;
+            border-left: 4px solid #667eea;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+        }
+
+        .step-info.match {
+            border-left-color: #28a745;
+            background: #f0f8f5;
+        }
+
+        .step-info.mismatch {
+            border-left-color: #dc3545;
+            background: #fdf5f5;
+        }
+
+        .text-display {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            word-break: break-all;
+            border: 1px solid #e9ecef;
+        }
+
+        .highlight {
+            background: #fff3cd;
+            padding: 2px 4px;
+            border-radius: 2px;
+            font-weight: 600;
+        }
+
+        .match-highlight {
+            background: #d4edda;
+            padding: 2px 4px;
+            border-radius: 2px;
+            font-weight: 600;
+            color: #155724;
+        }
+
+        .step-controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .step-counter {
+            background: white;
+            padding: 10px 15px;
+            border-radius: 6px;
+            border: 2px solid #e9ecef;
+            font-weight: 600;
+            color: #667eea;
+            text-align: center;
+            min-width: 150px;
+        }
+
+        .no-results {
+            text-align: center;
+            color: #999;
+            padding: 20px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #e9ecef;
+        }
+
+        .tab {
+            padding: 10px 20px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            color: #999;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .tab.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .complexity-info {
+            background: #f0f4ff;
+            padding: 15px;
+            border-radius: 6px;
+            border-left: 4px solid #667eea;
+            margin-top: 15px;
+            font-size: 0.9em;
+        }
+
+        .complexity-info strong {
+            color: #667eea;
+        }
+
+        @media (max-width: 1024px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+
+            header h1 {
+                font-size: 1.8em;
+            }
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🔍 Comparação de Algoritmos de Busca em Strings</h1>
+            <p>Explore, visualize e compare diferentes estratégias de busca de padrões</p>
+        </header>
+
+        <div class="content">
+            <!-- Seção de Entrada -->
+            <div class="section">
+                <h2>Entrada de Dados</h2>
+
+                <div class="form-group">
+                    <label for="textInput">Texto para Busca</label>
+                    <textarea id="textInput" placeholder="Cole o texto aqui ou carregue um arquivo..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="fileInput">Ou carregue um arquivo .txt</label>
+                    <input type="file" id="fileInput" accept=".txt">
+                    <div id="fileInfo" class="file-info" style="display: none;"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="patternInput">Padrão a Buscar</label>
+                    <input type="text" id="patternInput" placeholder="Digite o padrão...">
+                </div>
+
+                <div class="form-group">
+                    <label for="algorithmSelect">Selecione o Algoritmo</label>
+                    <select id="algorithmSelect">
+                        <option value="">-- Escolha um algoritmo --</option>
+                        <option value="naive">Busca Naive (Força Bruta)</option>
+                        <option value="rabin-karp">Rabin-Karp</option>
+                        <option value="kmp">Knuth-Morris-Pratt (KMP)</option>
+                        <option value="boyer-moore">Boyer-Moore</option>
+                    </select>
+                </div>
+
+                <div class="button-group">
+                    <button class="btn-primary" onclick="executeSearch()">Executar</button>
+                    <button class="btn-secondary" onclick="executeStepByStep()">Passo a Passo</button>
+                </div>
+
+                <div class="button-group">
+                    <button class="btn-secondary" onclick="clearAll()">Limpar Tudo</button>
+                </div>
+            </div>
+
+            <!-- Seção de Configuração -->
+            <div class="section">
+                <h2>Informações</h2>
+
+                <div id="infoPanel">
+                    <p style="color: #999; text-align: center; padding: 20px;">
+                        Carregue um texto, insira um padrão e escolha um algoritmo para começar.
+                    </p>
+                </div>
+
+                <div class="complexity-info" id="complexityInfo" style="display: none;">
+                    <strong>Complexidade Teórica:</strong>
+                    <p id="complexityText" style="margin-top: 8px;"></p>
+                </div>
+            </div>
+
+            <!-- Seção de Resultados -->
+            <div class="section results-section" id="resultsSection">
+                <h2>Resultados da Execução</h2>
+
+                <div class="tabs">
+                    <button class="tab active" onclick="switchTab('metrics')">Métricas</button>
+                    <button class="tab" onclick="switchTab('visualization')">Visualização</button>
+                    <button class="tab" onclick="switchTab('comparison')">Comparação</button>
+                </div>
+
+                <div id="metrics" class="tab-content active">
+                    <div class="metrics-grid" id="metricsGrid"></div>
+                </div>
+
+                <div id="visualization" class="tab-content">
+                    <div class="visualization" id="visualizationArea"></div>
+                    <div class="step-controls" id="stepControls" style="display: none;">
+                        <button class="btn-secondary btn-small" onclick="previousStep()">← Anterior</button>
+                        <div class="step-counter" id="stepCounter"></div>
+                        <button class="btn-secondary btn-small" onclick="nextStep()">Próximo →</button>
+                    </div>
+                </div>
+
+                <div id="comparison" class="tab-content">
+                    <table class="comparison-table" id="comparisonTable"></table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================
+        // PADRÃO STRATEGY - Interface e Implementações
+        // ============================================
+
+        class SearchStrategy {
+            search(text, pattern) {
+                throw new Error('Método search deve ser implementado');
+            }
+
+            getComplexity() {
+                throw new Error('Método getComplexity deve ser implementado');
+            }
+        }
+
+        class NaiveSearch extends SearchStrategy {
+            search(text, pattern) {
+                const steps = [];
+                const matches = [];
+                let comparisons = 0;
+
+                for (let i = 0; i <= text.length - pattern.length; i++) {
+                    let j = 0;
+                    while (j < pattern.length && text[i + j] === pattern[j]) {
+                        comparisons++;
+                        j++;
+                    }
+
+                    if (j === pattern.length) {
+                        matches.push(i);
+                        steps.push({
+                            position: i,
+                            type: 'match',
+                            message: `Correspondência encontrada na posição ${i}`,
+                            comparisons: comparisons
+                        });
+                    } else if (j > 0) {
+                        steps.push({
+                            position: i,
+                            type: 'mismatch',
+                            message: `Falha na posição ${i} após ${j} caracteres`,
+                            comparisons: comparisons
+                        });
+                    }
+                }
+
+                return {
+                    matches,
+                    steps,
+                    comparisons,
+                    algorithm: 'Naive'
+                };
+            }
+
+            getComplexity() {
+                return {
+                    best: 'O(n)',
+                    average: 'O(n * m)',
+                    worst: 'O(n * m)',
+                    description: 'Força bruta: compara o padrão em cada posição do texto'
+                };
+            }
+        }
+
+        class RabinKarpSearch extends SearchStrategy {
+            search(text, pattern) {
+                const steps = [];
+                const matches = [];
+                const BASE = 256;
+                const PRIME = 101;
+                let comparisons = 0;
+
+                const patternHash = this.computeHash(pattern, BASE, PRIME);
+                let textHash = this.computeHash(text.substring(0, pattern.length), BASE, PRIME);
+                const h = Math.pow(BASE, pattern.length - 1) % PRIME;
+
+                for (let i = 0; i <= text.length - pattern.length; i++) {
+                    if (textHash === patternHash) {
+                        let match = true;
+                        for (let j = 0; j < pattern.length; j++) {
+                            comparisons++;
+                            if (text[i + j] !== pattern[j]) {
+                                match = false;
+                                break;
+                            }
+                        }
+
+                        if (match) {
+                            matches.push(i);
+                            steps.push({
+                                position: i,
+                                type: 'match',
+                                message: `Correspondência encontrada na posição ${i}`,
+                                comparisons: comparisons
+                            });
+                        } else {
+                            steps.push({
+                                position: i,
+                                type: 'mismatch',
+                                message: `Hash coincidiu mas caracteres não correspondem na posição ${i}`,
+                                comparisons: comparisons
+                            });
+                        }
+                    }
+
+                    if (i < text.length - pattern.length) {
+                        textHash = (BASE * (textHash - text[i] * h) + text[i + pattern.length]) % PRIME;
+                        if (textHash < 0) textHash += PRIME;
+                    }
+                }
+
+                return {
+                    matches,
+                    steps,
+                    comparisons,
+                    algorithm: 'Rabin-Karp'
+                };
+            }
+
+            computeHash(str, base, prime) {
+                let hash = 0;
+                for (let i = 0; i < str.length; i++) {
+                    hash = (hash * base + str.charCodeAt(i)) % prime;
+                }
+                return hash;
+            }
+
+            getComplexity() {
+                return {
+                    best: 'O(n + m)',
+                    average: 'O(n + m)',
+                    worst: 'O(n * m)',
+                    description: 'Usa hash para comparação rápida, mas pode ter colisões'
+                };
+            }
+        }
+
+        class KMPSearch extends SearchStrategy {
+            search(text, pattern) {
+                const steps = [];
+                const matches = [];
+                let comparisons = 0;
+
+                const lps = this.computeLPS(pattern);
+                let j = 0;
+
+                for (let i = 0; i < text.length; i++) {
+                    comparisons++;
+
+                    while (j > 0 && text[i] !== pattern[j]) {
+                        j = lps[j - 1];
+                        comparisons++;
+                    }
+
+                    if (text[i] === pattern[j]) {
+                        j++;
+                    }
+
+                    if (j === pattern.length) {
+                        matches.push(i - pattern.length + 1);
+                        steps.push({
+                            position: i - pattern.length + 1,
+                            type: 'match',
+                            message: `Correspondência encontrada na posição ${i - pattern.length + 1}`,
+                            comparisons: comparisons,
+                            lps: lps
+                        });
+                        j = lps[j - 1];
+                    }
+                }
+
+                return {
+                    matches,
+                    steps,
+                    comparisons,
+                    algorithm: 'KMP',
+                    lps: lps
+                };
+            }
+
+            computeLPS(pattern) {
+                const lps = new Array(pattern.length).fill(0);
+                let len = 0;
+                let i = 1;
+
+                while (i < pattern.length) {
+                    if (pattern[i] === pattern[len]) {
+                        len++;
+                        lps[i] = len;
+                        i++;
+                    } else {
+                        if (len !== 0) {
+                            len = lps[len - 1];
+                        } else {
+                            lps[i] = 0;
+                            i++;
+                        }
+                    }
+                }
+
+                return lps;
+            }
+
+            getComplexity() {
+                return {
+                    best: 'O(n + m)',
+                    average: 'O(n + m)',
+                    worst: 'O(n + m)',
+                    description: 'Usa tabela LPS para evitar comparações desnecessárias'
+                };
+            }
+        }
+
+        class BoyerMooreSearch extends SearchStrategy {
+            search(text, pattern) {
+                const steps = [];
+                const matches = [];
+                let comparisons = 0;
+
+                const badChar = this.buildBadCharTable(pattern);
+                let i = pattern.length - 1;
+                let j = pattern.length - 1;
+
+                while (i < text.length) {
+                    if (text[i] === pattern[j]) {
+                        comparisons++;
+                        if (j === 0) {
+                            matches.push(i);
+                            steps.push({
+                                position: i,
+                                type: 'match',
+                                message: `Correspondência encontrada na posição ${i}`,
+                                comparisons: comparisons
+                            });
+                            i += pattern.length;
+                            j = pattern.length - 1;
+                        } else {
+                            i--;
+                            j--;
+                        }
+                    } else {
+                        comparisons++;
+                        const shift = Math.max(1, j - (badChar[text[i]] || -1));
+                        i += shift;
+                        j = pattern.length - 1;
+                    }
+                }
+
+                return {
+                    matches,
+                    steps,
+                    comparisons,
+                    algorithm: 'Boyer-Moore'
+                };
+            }
+
+            buildBadCharTable(pattern) {
+                const table = {};
+                for (let i = 0; i < pattern.length - 1; i++) {
+                    table[pattern[i]] = i;
+                }
+                return table;
+            }
+
+            getComplexity() {
+                return {
+                    best: 'O(n / m)',
+                    average: 'O(n / m)',
+                    worst: 'O(n * m)',
+                    description: 'Processa o texto da direita para esquerda, saltando caracteres'
+                };
+            }
+        }
+
+        // ============================================
+        // GERENCIADOR DE EXECUÇÃO
+        // ============================================
+
+        let currentResult = null;
+        let currentStep = 0;
+        let isStepByStep = false;
+        let allResults = {};
+
+        function getStrategy(algorithmName) {
+            const strategies = {
+                'naive': new NaiveSearch(),
+                'rabin-karp': new RabinKarpSearch(),
+                'kmp': new KMPSearch(),
+                'boyer-moore': new BoyerMooreSearch()
+            };
+            return strategies[algorithmName];
+        }
+
+        function executeSearch() {
+            const text = document.getElementById('textInput').value;
+            const pattern = document.getElementById('patternInput').value;
+            const algorithm = document.getElementById('algorithmSelect').value;
+
+            if (!text || !pattern || !algorithm) {
+                alert('Por favor, preencha todos os campos!');
+                return;
+            }
+
+            if (pattern.length > text.length) {
+                alert('O padrão não pode ser maior que o texto!');
+                return;
+            }
+
+            isStepByStep = false;
+            currentStep = 0;
+
+            const strategy = getStrategy(algorithm);
+            const startTime = performance.now();
+            const result = strategy.search(text, pattern);
+            const endTime = performance.now();
+
+            result.executionTime = endTime - startTime;
+            result.textLength = text.length;
+            result.patternLength = pattern.length;
+            result.complexity = strategy.getComplexity();
+
+            currentResult = result;
+            allResults[algorithm] = result;
+
+            displayResults(result, text, pattern);
+            updateInfoPanel(result);
+        }
+
+        function executeStepByStep() {
+            const text = document.getElementById('textInput').value;
+            const pattern = document.getElementById('patternInput').value;
+            const algorithm = document.getElementById('algorithmSelect').value;
+
+            if (!text || !pattern || !algorithm) {
+                alert('Por favor, preencha todos os campos!');
+                return;
+            }
+
+            if (pattern.length > text.length) {
+                alert('O padrão não pode ser maior que o texto!');
+                return;
+            }
+
+            isStepByStep = true;
+            currentStep = 0;
+
+            const strategy = getStrategy(algorithm);
+            const result = strategy.search(text, pattern);
+            result.textLength = text.length;
+            result.patternLength = pattern.length;
+            result.complexity = strategy.getComplexity();
+
+            currentResult = result;
+            allResults[algorithm] = result;
+
+            displayStepByStep(result, text, pattern);
+            updateInfoPanel(result);
+        }
+
+        function displayResults(result, text, pattern) {
+            const resultsSection = document.getElementById('resultsSection');
+            resultsSection.classList.add('active');
+
+            // Métricas
+            const metricsGrid = document.getElementById('metricsGrid');
+            metricsGrid.innerHTML = `
+                <div class="metric-card">
+                    <div class="metric-label">Correspondências</div>
+                    <div class="metric-value">${result.matches.length}</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Comparações</div>
+                    <div class="metric-value">${result.comparisons}</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Tempo (ms)</div>
+                    <div class="metric-value">${result.executionTime.toFixed(3)}</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Tamanho Texto</div>
+                    <div class="metric-value">${result.textLength}</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Tamanho Padrão</div>
+                    <div class="metric-value">${result.patternLength}</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Algoritmo</div>
+                    <div class="metric-value">${result.algorithm}</div>
+                </div>
+            `;
+
+            // Visualização
+            const visualizationArea = document.getElementById('visualizationArea');
+            if (result.matches.length > 0) {
+                let highlightedText = text;
+                result.matches.sort((a, b) => b - a).forEach(pos => {
+                    const before = highlightedText.substring(0, pos);
+                    const match = highlightedText.substring(pos, pos + pattern.length);
+                    const after = highlightedText.substring(pos + pattern.length);
+                    highlightedText = before + `<span class="match-highlight">${match}</span>` + after;
+                });
+                visualizationArea.innerHTML = `<div class="text-display">${highlightedText}</div>`;
+            } else {
+                visualizationArea.innerHTML = '<div class="no-results">Nenhuma correspondência encontrada.</div>';
+            }
+
+            // Tabela de Comparação
+            updateComparisonTable();
+        }
+
+        function displayStepByStep(result, text, pattern) {
+            const resultsSection = document.getElementById('resultsSection');
+            resultsSection.classList.add('active');
+
+            // Métricas iniciais
+            const metricsGrid = document.getElementById('metricsGrid');
+            metricsGrid.innerHTML = `
+                <div class="metric-card">
+                    <div class="metric-label">Total de Passos</div>
+                    <div class="metric-value">${result.steps.length}</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Correspondências</div>
+                    <div class="metric-value">${result.matches.length}</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Algoritmo</div>
+                    <div class="metric-value">${result.algorithm}</div>
+                </div>
+            `;
+
+            // Mostrar primeiro passo
+            showStep(0, result, text, pattern);
+
+            // Mostrar controles de passo
+            document.getElementById('stepControls').style.display = 'flex';
+        }
+
+        function showStep(stepIndex, result, text, pattern) {
+            if (stepIndex < 0 || stepIndex >= result.steps.length) return;
+
+            currentStep = stepIndex;
+            const step = result.steps[stepIndex];
+
+            const visualizationArea = document.getElementById('visualizationArea');
+            let html = '';
+
+            // Mostrar texto com destaque
+            let highlightedText = text;
+            const before = highlightedText.substring(0, step.position);
+            const highlighted = highlightedText.substring(step.position, step.position + pattern.length);
+            const after = highlightedText.substring(step.position + pattern.length);
+
+            const highlightClass = step.type === 'match' ? 'match-highlight' : 'highlight';
+            highlightedText = before + `<span class="${highlightClass}">${highlighted}</span>` + after;
+
+            html += `<div class="text-display">${highlightedText}</div>`;
+            html += `<div class="step-info ${step.type}">
+                <strong>Passo ${stepIndex + 1}:</strong> ${step.message}<br>
+                <small>Comparações até agora: ${step.comparisons}</small>
+            </div>`;
+
+            if (step.lps) {
+                html += `<div class="complexity-info">
+                    <strong>Tabela LPS:</strong> [${step.lps.join(', ')}]
+                </div>`;
+            }
+
+            visualizationArea.innerHTML = html;
+
+            // Atualizar contador
+            document.getElementById('stepCounter').textContent = `Passo ${stepIndex + 1} de ${result.steps.length}`;
+
+            // Atualizar botões
+            document.querySelector('[onclick="previousStep()"]').disabled = stepIndex === 0;
+            document.querySelector('[onclick="nextStep()"]').disabled = stepIndex === result.steps.length - 1;
+        }
+
+        function nextStep() {
+            if (currentResult && currentStep < currentResult.steps.length - 1) {
+                const text = document.getElementById('textInput').value;
+                const pattern = document.getElementById('patternInput').value;
+                showStep(currentStep + 1, currentResult, text, pattern);
+            }
+        }
+
+        function previousStep() {
+            if (currentStep > 0) {
+                const text = document.getElementById('textInput').value;
+                const pattern = document.getElementById('patternInput').value;
+                showStep(currentStep - 1, currentResult, text, pattern);
+            }
+        }
+
+        function updateComparisonTable() {
+            const table = document.getElementById('comparisonTable');
+            let html = `
+                <thead>
+                    <tr>
+                        <th>Algoritmo</th>
+                        <th>Comparações</th>
+                        <th>Tempo (ms)</th>
+                        <th>Complexidade (Médio)</th>
+                        <th>Matches</th>
+                    </tr>
+                </thead>
+                <tbody>
+            `;
+
+            const algorithms = ['naive', 'rabin-karp', 'kmp', 'boyer-moore'];
+            algorithms.forEach(algo => {
+                if (allResults[algo]) {
+                    const result = allResults[algo];
+                    html += `
+                        <tr>
+                            <td class="algorithm-name">${result.algorithm}</td>
+                            <td>${result.comparisons}</td>
+                            <td>${(result.executionTime || 0).toFixed(3)}</td>
+                            <td class="complexity">${result.complexity.average}</td>
+                            <td>${result.matches.length}</td>
+                        </tr>
+                    `;
+                }
+            });
+
+            html += `</tbody>`;
+            table.innerHTML = html;
+        }
+
+        function updateInfoPanel(result) {
+            const infoPanel = document.getElementById('infoPanel');
+            const complexityInfo = document.getElementById('complexityInfo');
+            const complexityText = document.getElementById('complexityText');
+
+            infoPanel.innerHTML = `
+                <div style="background: white; padding: 15px; border-radius: 6px; border-left: 4px solid #667eea;">
+                    <p><strong>Algoritmo:</strong> ${result.algorithm}</p>
+                    <p><strong>Correspondências:</strong> ${result.matches.length}</p>
+                    <p><strong>Comparações:</strong> ${result.comparisons}</p>
+                    <p><strong>Tempo:</strong> ${(result.executionTime || 0).toFixed(3)} ms</p>
+                </div>
+            `;
+
+            complexityText.innerHTML = `
+                <strong>Melhor caso:</strong> ${result.complexity.best}<br>
+                <strong>Caso médio:</strong> ${result.complexity.average}<br>
+                <strong>Pior caso:</strong> ${result.complexity.worst}<br>
+                <strong>Descrição:</strong> ${result.complexity.description}
+            `;
+            complexityInfo.style.display = 'block';
+        }
+
+        function switchTab(tabName) {
+            // Remover ativo de todos os tabs e conteúdos
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+
+            // Adicionar ativo ao tab e conteúdo selecionado
+            event.target.classList.add('active');
+            document.getElementById(tabName).classList.add('active');
+        }
+
+        function clearAll() {
+            document.getElementById('textInput').value = '';
+            document.getElementById('patternInput').value = '';
+            document.getElementById('algorithmSelect').value = '';
+            document.getElementById('fileInput').value = '';
+            document.getElementById('fileInfo').style.display = 'none';
+            document.getElementById('resultsSection').classList.remove('active');
+            document.getElementById('complexityInfo').style.display = 'none';
+            document.getElementById('stepControls').style.display = 'none';
+            currentResult = null;
+            allResults = {};
+        }
+
+        // ============================================
+        // MANIPULAÇÃO DE ARQUIVOS
+        // ============================================
+
+        document.getElementById('fileInput').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    document.getElementById('textInput').value = event.target.result;
+                    const fileInfo = document.getElementById('fileInfo');
+                    fileInfo.innerHTML = `
+                        <strong>Arquivo carregado:</strong> ${file.name}<br>
+                        <strong>Tamanho:</strong> ${(file.size / 1024).toFixed(2)} KB<br>
+                        <strong>Caracteres:</strong> ${event.target.result.length}
+                    `;
+                    fileInfo.style.display = 'block';
+                };
+                reader.readAsText(file);
+            }
+        });
+    </script>
+</body>
+</html>
