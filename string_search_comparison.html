@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -364,6 +365,19 @@
             color: #667eea;
         }
 
+        .info-summary {
+            background: white;
+            padding: 15px;
+            border-radius: 6px;
+            border-left: 4px solid #667eea;
+        }
+
+        .info-placeholder {
+            color: #999;
+            text-align: center;
+            padding: 20px;
+        }
+
         @media (max-width: 1024px) {
             .content {
                 grid-template-columns: 1fr;
@@ -385,11 +399,17 @@
         }
 
         @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
         }
     </style>
 </head>
+
 <body>
     <div class="container">
         <header>
@@ -444,7 +464,7 @@
                 <h2>Informações</h2>
 
                 <div id="infoPanel">
-                    <p style="color: #999; text-align: center; padding: 20px;">
+                    <p class="info-placeholder">
                         Carregue um texto, insira um padrão e escolha um algoritmo para começar.
                     </p>
                 </div>
@@ -460,9 +480,9 @@
                 <h2>Resultados da Execução</h2>
 
                 <div class="tabs">
-                    <button class="tab active" onclick="switchTab('metrics')">Métricas</button>
-                    <button class="tab" onclick="switchTab('visualization')">Visualização</button>
-                    <button class="tab" onclick="switchTab('comparison')">Comparação</button>
+                    <button class="tab active" onclick="switchTab('metrics', this)">Métricas</button>
+                    <button class="tab" onclick="switchTab('visualization', this)">Visualização</button>
+                    <button class="tab" onclick="switchTab('comparison', this)">Comparação</button>
                 </div>
 
                 <div id="metrics" class="tab-content active">
@@ -521,13 +541,16 @@
                             message: `Correspondência encontrada na posição ${i}`,
                             comparisons: comparisons
                         });
-                    } else if (j > 0) {
-                        steps.push({
-                            position: i,
-                            type: 'mismatch',
-                            message: `Falha na posição ${i} após ${j} caracteres`,
-                            comparisons: comparisons
-                        });
+                    } else {
+                        comparisons++;
+                        if (j > 0) {
+                            steps.push({
+                                position: i,
+                                type: 'mismatch',
+                                message: `Falha na posição ${i} após ${j} caracteres`,
+                                comparisons: comparisons
+                            });
+                        }
                     }
                 }
 
@@ -591,7 +614,7 @@
                     }
 
                     if (i < text.length - pattern.length) {
-                        textHash = (BASE * (textHash - text[i] * h) + text[i + pattern.length]) % PRIME;
+                        textHash = (BASE * (textHash - text.charCodeAt(i) * h) + text.charCodeAt(i + pattern.length)) % PRIME;
                         if (textHash < 0) textHash += PRIME;
                     }
                 }
@@ -759,42 +782,58 @@
             }
         }
 
-        // ============================================
-        // GERENCIADOR DE EXECUÇÃO
-        // ============================================
+        const searchManager = {
+            currentResult: null,
+            currentStep: 0,
+            isStepByStep: false,
+            allResults: {},
 
-        let currentResult = null;
-        let currentStep = 0;
-        let isStepByStep = false;
-        let allResults = {};
+            reset() {
+                this.currentResult = null;
+                this.currentStep = 0;
+                this.isStepByStep = false;
+                this.allResults = {};
+            }
+        };
+
+        const strategyConstructors = {
+            'naive': NaiveSearch,
+            'rabin-karp': RabinKarpSearch,
+            'kmp': KMPSearch,
+            'boyer-moore': BoyerMooreSearch
+        };
 
         function getStrategy(algorithmName) {
-            const strategies = {
-                'naive': new NaiveSearch(),
-                'rabin-karp': new RabinKarpSearch(),
-                'kmp': new KMPSearch(),
-                'boyer-moore': new BoyerMooreSearch()
-            };
-            return strategies[algorithmName];
+            const StrategyClass = strategyConstructors[algorithmName];
+            return StrategyClass ? new StrategyClass() : null;
         }
 
-        function executeSearch() {
+        function getValidatedInput() {
             const text = document.getElementById('textInput').value;
             const pattern = document.getElementById('patternInput').value;
             const algorithm = document.getElementById('algorithmSelect').value;
 
             if (!text || !pattern || !algorithm) {
                 alert('Por favor, preencha todos os campos!');
-                return;
+                return null;
             }
 
             if (pattern.length > text.length) {
                 alert('O padrão não pode ser maior que o texto!');
-                return;
+                return null;
             }
 
-            isStepByStep = false;
-            currentStep = 0;
+            return { text, pattern, algorithm };
+        }
+
+        function executeSearch() {
+            const input = getValidatedInput();
+            if (!input) return;
+
+            const { text, pattern, algorithm } = input;
+
+            searchManager.isStepByStep = false;
+            searchManager.currentStep = 0;
 
             const strategy = getStrategy(algorithm);
             const startTime = performance.now();
@@ -806,30 +845,21 @@
             result.patternLength = pattern.length;
             result.complexity = strategy.getComplexity();
 
-            currentResult = result;
-            allResults[algorithm] = result;
+            searchManager.currentResult = result;
+            searchManager.allResults[algorithm] = result;
 
             displayResults(result, text, pattern);
             updateInfoPanel(result);
         }
 
         function executeStepByStep() {
-            const text = document.getElementById('textInput').value;
-            const pattern = document.getElementById('patternInput').value;
-            const algorithm = document.getElementById('algorithmSelect').value;
+            const input = getValidatedInput();
+            if (!input) return;
 
-            if (!text || !pattern || !algorithm) {
-                alert('Por favor, preencha todos os campos!');
-                return;
-            }
+            const { text, pattern, algorithm } = input;
 
-            if (pattern.length > text.length) {
-                alert('O padrão não pode ser maior que o texto!');
-                return;
-            }
-
-            isStepByStep = true;
-            currentStep = 0;
+            searchManager.isStepByStep = true;
+            searchManager.currentStep = 0;
 
             const strategy = getStrategy(algorithm);
             const result = strategy.search(text, pattern);
@@ -837,8 +867,8 @@
             result.patternLength = pattern.length;
             result.complexity = strategy.getComplexity();
 
-            currentResult = result;
-            allResults[algorithm] = result;
+            searchManager.currentResult = result;
+            searchManager.allResults[algorithm] = result;
 
             displayStepByStep(result, text, pattern);
             updateInfoPanel(result);
@@ -927,7 +957,7 @@
         function showStep(stepIndex, result, text, pattern) {
             if (stepIndex < 0 || stepIndex >= result.steps.length) return;
 
-            currentStep = stepIndex;
+            searchManager.currentStep = stepIndex;
             const step = result.steps[stepIndex];
 
             const visualizationArea = document.getElementById('visualizationArea');
@@ -965,6 +995,7 @@
         }
 
         function nextStep() {
+            const { currentResult, currentStep } = searchManager;
             if (currentResult && currentStep < currentResult.steps.length - 1) {
                 const text = document.getElementById('textInput').value;
                 const pattern = document.getElementById('patternInput').value;
@@ -973,6 +1004,7 @@
         }
 
         function previousStep() {
+            const { currentResult, currentStep } = searchManager;
             if (currentStep > 0) {
                 const text = document.getElementById('textInput').value;
                 const pattern = document.getElementById('patternInput').value;
@@ -997,8 +1029,8 @@
 
             const algorithms = ['naive', 'rabin-karp', 'kmp', 'boyer-moore'];
             algorithms.forEach(algo => {
-                if (allResults[algo]) {
-                    const result = allResults[algo];
+                if (searchManager.allResults[algo]) {
+                    const result = searchManager.allResults[algo];
                     html += `
                         <tr>
                             <td class="algorithm-name">${result.algorithm}</td>
@@ -1021,7 +1053,7 @@
             const complexityText = document.getElementById('complexityText');
 
             infoPanel.innerHTML = `
-                <div style="background: white; padding: 15px; border-radius: 6px; border-left: 4px solid #667eea;">
+                <div class="info-summary">
                     <p><strong>Algoritmo:</strong> ${result.algorithm}</p>
                     <p><strong>Correspondências:</strong> ${result.matches.length}</p>
                     <p><strong>Comparações:</strong> ${result.comparisons}</p>
@@ -1038,13 +1070,13 @@
             complexityInfo.style.display = 'block';
         }
 
-        function switchTab(tabName) {
+        function switchTab(tabName, tabElement) {
             // Remover ativo de todos os tabs e conteúdos
             document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
             document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
 
             // Adicionar ativo ao tab e conteúdo selecionado
-            event.target.classList.add('active');
+            tabElement.classList.add('active');
             document.getElementById(tabName).classList.add('active');
         }
 
@@ -1057,19 +1089,18 @@
             document.getElementById('resultsSection').classList.remove('active');
             document.getElementById('complexityInfo').style.display = 'none';
             document.getElementById('stepControls').style.display = 'none';
-            currentResult = null;
-            allResults = {};
+            searchManager.reset();
         }
 
         // ============================================
         // MANIPULAÇÃO DE ARQUIVOS
         // ============================================
 
-        document.getElementById('fileInput').addEventListener('change', function(e) {
+        document.getElementById('fileInput').addEventListener('change', function (e) {
             const file = e.target.files[0];
             if (file) {
                 const reader = new FileReader();
-                reader.onload = function(event) {
+                reader.onload = function (event) {
                     document.getElementById('textInput').value = event.target.result;
                     const fileInfo = document.getElementById('fileInfo');
                     fileInfo.innerHTML = `
@@ -1084,4 +1115,5 @@
         });
     </script>
 </body>
+
 </html>
